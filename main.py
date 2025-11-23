@@ -109,7 +109,8 @@ async def maybe_react(m: Message):
                 await m.reply(LINUX_COPYPASTA)
             else:
                 await m.reply(CESKA_LINUX_COPYPASTA)
-    if has_any(content, ["hilfe", "pomoc"]) and "pomocí" not in content:
+    # speciální případ na hilfe
+    if has_any(content, ["hilfe"]) or needs_help(content):
         if random.randint(0, 3) == 1:
             await m.reply(f"""
             „{MOT_HLASKY[random.randint(0, len(MOT_HLASKY) - 1)]}“
@@ -126,9 +127,9 @@ async def maybe_react(m: Message):
             "Neklikejte na odkazy s názvem FREE PRIMOS. Obvykle toto bývá phishing scam. https://www.avast.com/cs-cz/c-phishing"
         )
     if "jsem" in content:
-        if random.randint(0, 36) == 4:
-            kdo = find_who(content, "jsem")
-            await m.reply(f"Ahoj, {kdo}. Já jsem táta.")
+        is_self_reference, who, _ = await run_async(find_self_reference, content, "jsem", True)
+        if is_self_reference and random.randint(0, 36) == 4:
+            await m.reply(f"Ahoj, {who}. Já jsem táta.")
     if content == "kdo":
         await m.channel.send("kdo se ptal?")
     if "zhongli" in content:
@@ -148,9 +149,9 @@ async def maybe_react(m: Message):
         if random.randint(0, 4) == 4:
             await m.reply("Kiryu-chaaaaan!")
     if "jsi" in content:
-        if random.randint(0, 16) == 4:
-            kdo = find_who(content, "jsi")
-            await m.reply(f"Tvoje máma je {kdo}.")
+        is_self_reference, who, _ = await run_async(find_self_reference, content, "jsi", False)
+        if is_self_reference and random.randint(0, 16) == 4:
+            await m.reply(f"Tvoje máma je {who}.")
     await hate_comment(content, m)
     if has_any(content, ["israel", "izrael"]):
         if random.randint(0, 8000):
